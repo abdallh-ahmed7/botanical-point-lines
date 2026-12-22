@@ -20,10 +20,6 @@ const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a
 const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const LIGHT = norm([-0.35, 0.55, 0.78]);
-/* Point-density quality: phones get fewer points so building a flower
-   (hundreds of thousands of points) does not freeze the transition. */
-const Q = (typeof innerWidth !== 'undefined' && innerWidth < 700) ? 0.55 : 1;
-const qn = n => Math.max(50, Math.round(n * Q));
 
 let PTS = [], HAIR = [], FIL = [], CONN = [], surfSamples = [];
 function clearBuffers() {
@@ -57,7 +53,6 @@ function frame(center, axis) {
 // 2. SHARED STEM, FOLIAGE & GOSSAMER FILAMENT HELPERS
 // ============================================================================
 function addStem(a, ctrl, b, rad, nPts = 3600, darkCol = [0.14, 0.30, 0.11], liteCol = [0.28, 0.50, 0.18]) {
-  nPts = qn(nPts);
   for (let i = 0; i < nPts; i++) {
     const t = rand(), m = 1 - t, th = rnd(0, TAU);
     const c = [0, 1, 2].map(q => m * m * a[q] + 2 * m * t * ctrl[q] + t * t * b[q]);
@@ -72,7 +67,6 @@ function addStem(a, ctrl, b, rad, nPts = 3600, darkCol = [0.14, 0.30, 0.11], lit
 }
 
 function addConnections(count = 5600, tint = [1.0, 0.94, 0.92]) {
-  count = qn(count);
   const bins = new Map(), bh = 0.022;
   surfSamples.forEach((p, i) => {
     const k = Math.floor(p[1] / bh);
@@ -134,7 +128,6 @@ function petalSurface(o) {
 }
 
 function addLeaf(origin, axis, az, L, wRatio = 0.14, dCol = [0.10, 0.26, 0.08], lCol = [0.32, 0.52, 0.18], nPts = 5200) {
-  nPts = qn(nPts);
   const fr = frame(origin, axis);
   const o = {
     L, W: L * wRatio, az, phi0: rnd(0.85, 1.25), a1: rnd(0.25, 0.65), a2: rnd(0, 0.45),
@@ -174,7 +167,6 @@ function addLeaf(origin, axis, az, L, wRatio = 0.14, dCol = [0.10, 0.26, 0.08], 
 // 3. SPECIES 1: STARGAZER LILY
 // ============================================================================
 function addLilyPetal(fr, o, mode, nPts, nHair) {
-  nPts = qn(nPts); nHair = qn(nHair);
   const C = {
     crimson: [0.82, 0.07, 0.27], pink: [0.95, 0.33, 0.52], pale: [1.0, 0.86, 0.91], deep: [0.46, 0.01, 0.14],
     nectar: [0.90, 0.82, 0.22], backPink: [0.80, 0.42, 0.55], backGreen: [0.66, 0.70, 0.34],
@@ -281,7 +273,7 @@ function addLily(center, axis, L, opts = {}) {
 
 function addLilyBud(center, axis, L) {
   const fr = frame(center, axis);
-  for (let i = 0; i < qn(7200); i++) {
+  for (let i = 0; i < 7200; i++) {
     const s = rand(), th = rnd(0, TAU), rib = Math.cos(3 * th);
     const rad = 0.17 * L * Math.pow(Math.sin(Math.PI * Math.pow(s, 0.72)), 0.8) * (1 + 0.1 * rib);
     const p = fr.pt([rad * Math.cos(th), rad * Math.sin(th), s * L]);
@@ -386,7 +378,7 @@ function addRose(center, axis, L, opts = {}) {
     };
 
     const S = petalSurface(o);
-    const nPts = qn((2400 + 1800 * t) | 0);
+    const nPts = (2400 + 1800 * t) | 0;
     for (let i = 0; i < nPts; i++) {
       const u = Math.pow(rand(), 0.85), v = rnd(-1, 1), av = Math.abs(v);
       const P = S.pos(u, v), e = 0.004;
@@ -452,7 +444,6 @@ function buildRoseScene() {
 // 5. SPECIES 3: RED SPIDER LILY (LYCORIS RADIATA)
 // ============================================================================
 function addSpiderFloret(center, axis, L, umbelUpWorld, nPtsPerTepal = 1850) {
-  nPtsPerTepal = qn(nPtsPerTepal);
   const fr = frame(center, axis);
   const baseAz = rnd(0, TAU);
   const C = {
@@ -625,7 +616,7 @@ function addSunflower(center, axis, L, opts = {}) {
     addLeaf(fr.pt([Math.cos(baz) * discR * 0.85, Math.sin(baz) * discR * 0.85, -0.04 * L]), fr.dir([0, 0, -0.25]), baz, L * 0.48, 0.24, [0.12, 0.28, 0.08], [0.30, 0.50, 0.16], 520);
   }
 
-  const nDiscPts = qn(14500);
+  const nDiscPts = 14500;
   for (let i = 0; i < nDiscPts; i++) {
     const idx = rand() * 900;
     const t = Math.sqrt(idx / 900);
@@ -671,7 +662,7 @@ function addSunflower(center, axis, L, opts = {}) {
       keel: 0.08
     };
     const S = petalSurface(o);
-    for (let i = 0; i < qn(1450); i++) {
+    for (let i = 0; i < 1450; i++) {
       const u = Math.pow(rand(), 0.86), v = rnd(-1, 1), av = Math.abs(v);
       const P = S.pos(u, v), e = 0.004;
       const Pu = S.pos(u + e, v), Pv = S.pos(u, v + e);
@@ -758,7 +749,7 @@ function addLavenderSpike(basePt, tipPt, ctrlPt, L = 1.15) {
       const fCenter = fr.pt([ca * 0.025, sa * 0.025, 0]);
       const fFrame = frame(fCenter, fDir);
 
-      const nPts = qn((1350 * taper) | 0);
+      const nPts = (1350 * taper) | 0;
       for (let i = 0; i < nPts; i++) {
         const u = Math.pow(rand(), 0.85);
         const th = rnd(0, TAU);
@@ -857,7 +848,7 @@ function addHydrangeaFloret(center, axis, L, palette) {
       keel: 0.04
     };
     const S = petalSurface(o);
-    for (let i = 0; i < qn(620); i++) {
+    for (let i = 0; i < 620; i++) {
       const u = Math.pow(rand(), 0.85), v = rnd(-1, 1), av = Math.abs(v);
       const P = S.pos(u, v), e = 0.004;
       const Pu = S.pos(u + e, v), Pv = S.pos(u, v + e);
@@ -1020,7 +1011,7 @@ void main() {
   // Staggered botanical bloom unfurl: stems rise first, petals & filaments spiral open
   float radial = length(p.xz);
   float heightNorm = clamp((p.y + 2.65) / 4.2, 0.0, 1.0);
-  float stagger = clamp(heightNorm * 0.18 + radial * 0.10 + s * 0.08, 0.0, 0.36);
+  float stagger = clamp(heightNorm * 0.34 + radial * 0.20 + s * 0.16, 0.0, 0.68);
   float b = clamp((uBloom - stagger) / max(0.001, 1.0 - stagger), 0.0, 1.0);
   // Smooth ease-out-back overshoot so petals unfurl organically
   float inv = 1.0 - b;
@@ -1031,8 +1022,8 @@ void main() {
   float twist = (1.0 - unfurl) * 1.35 * uDir;
   float ct = cos(twist), st = sin(twist);
   rel.xz = mat2(ct, -st, st, ct) * rel.xz;
-  rel.xz *= mix(0.18, 1.0, unfurl);
-  rel.y *= mix(0.30, 1.0, smoothstep(0.0, 0.85, unfurl));
+  rel.xz *= mix(0.06, 1.0, unfurl);
+  rel.y *= mix(0.14, 1.0, smoothstep(0.0, 0.85, unfurl));
   p = budAnchor + rel;
 
   p += 0.042 * flow(p, uT);
@@ -1055,7 +1046,7 @@ void main() {
   float w = uCamW - q.z;
   gl_Position = vec4(q.x * uF / uAsp, (q.y + uCamY) * uF, (-q.z * 0.15 - uBias) * w, w);
   gl_PointSize = uPs * (0.35 + 0.65 * unfurl) * uCamW / w;
-  float fade = smoothstep(0.0, 0.18, b);
+  float fade = smoothstep(0.0, 0.35, b);
   vC = vec4(aCol * (0.45 + 0.55 * fade), uAlpha * fade * (1.0 - 0.45 * tip));
 }
 `;
@@ -1100,7 +1091,7 @@ const B = {
 
 function uploadBuf(slot, arr) {
   gl.bindBuffer(gl.ARRAY_BUFFER, slot.b);
-  gl.bufferData(gl.ARRAY_BUFFER, arr instanceof Float32Array ? arr : new Float32Array(arr), gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
   slot.n = arr.length / 11;
 }
 
@@ -1135,31 +1126,6 @@ const bloom = {
   dir: 1.0
 };
 
-/* Building a flower generates hundreds of thousands of points and blocks
-   the main thread, so cache the last few built flowers and build the next
-   one BEFORE the closing animation starts. Otherwise the build freeze
-   happens exactly while the flower is compressed into the bud at the
-   bottom, which looks like a long dead pause there. */
-const geoCache = new Map();
-function buildGeometry(key) {
-  if (geoCache.has(key)) {
-    const hit = geoCache.get(key);
-    geoCache.delete(key); geoCache.set(key, hit);
-    return hit;
-  }
-  seedRng(20261110);
-  clearBuffers();
-  FLOWER_META[key].build();
-  const geo = {
-    pts: new Float32Array(PTS), hair: new Float32Array(HAIR),
-    fil: new Float32Array(FIL), conn: new Float32Array(CONN)
-  };
-  clearBuffers();
-  geoCache.set(key, geo);
-  while (geoCache.size > 3) geoCache.delete(geoCache.keys().next().value);
-  return geo;
-}
-
 function applyFlowerGeometry(key) {
   const meta = FLOWER_META[key];
   if (!meta) return;
@@ -1179,17 +1145,19 @@ function applyFlowerGeometry(key) {
     if (active) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
   });
 
-  const geo = buildGeometry(key);
-  uploadBuf(B.pts, geo.pts);
-  uploadBuf(B.hair, geo.hair);
-  uploadBuf(B.fil, geo.fil);
-  uploadBuf(B.conn, geo.conn);
+  seedRng(20261110);
+  clearBuffers();
+  meta.build();
+
+  uploadBuf(B.pts, PTS);
+  uploadBuf(B.hair, HAIR);
+  uploadBuf(B.fil, FIL);
+  uploadBuf(B.conn, CONN);
 }
 
 function transitionToFlower(key, dir = 1.0) {
   if (!FLOWER_META[key]) return;
   if (key === currentFlower && bloom.phase === 'idle') return;
-  buildGeometry(key);
   bloom.dir = dir;
   bloom.pendingKey = key;
   // If already mid-close, keep closing; otherwise fold current flower inward first
@@ -1309,7 +1277,7 @@ function frameLoop(now) {
 
   // Advance bloom transition state machine
   if (bloom.phase === 'closing') {
-    bloom.progress = Math.max(0.0, bloom.progress - dt / 0.35);
+    bloom.progress = Math.max(0.0, bloom.progress - dt / 0.42);
     if (bloom.progress <= 0.0) {
       if (bloom.pendingKey) {
         applyFlowerGeometry(bloom.pendingKey);
@@ -1318,7 +1286,7 @@ function frameLoop(now) {
       bloom.phase = 'opening';
     }
   } else if (bloom.phase === 'opening') {
-    bloom.progress = Math.min(1.0, bloom.progress + dt / 0.90);
+    bloom.progress = Math.min(1.0, bloom.progress + dt / 1.15);
     if (bloom.progress >= 1.0) {
       bloom.phase = 'idle';
     }

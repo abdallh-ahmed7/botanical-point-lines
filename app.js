@@ -1011,7 +1011,7 @@ void main() {
   // Staggered botanical bloom unfurl: stems rise first, petals & filaments spiral open
   float radial = length(p.xz);
   float heightNorm = clamp((p.y + 2.65) / 4.2, 0.0, 1.0);
-  float stagger = clamp(heightNorm * 0.34 + radial * 0.20 + s * 0.16, 0.0, 0.68);
+  float stagger = clamp(heightNorm * 0.18 + radial * 0.10 + s * 0.08, 0.0, 0.36);
   float b = clamp((uBloom - stagger) / max(0.001, 1.0 - stagger), 0.0, 1.0);
   // Smooth ease-out-back overshoot so petals unfurl organically
   float inv = 1.0 - b;
@@ -1022,8 +1022,8 @@ void main() {
   float twist = (1.0 - unfurl) * 1.35 * uDir;
   float ct = cos(twist), st = sin(twist);
   rel.xz = mat2(ct, -st, st, ct) * rel.xz;
-  rel.xz *= mix(0.06, 1.0, unfurl);
-  rel.y *= mix(0.14, 1.0, smoothstep(0.0, 0.85, unfurl));
+  rel.xz *= mix(0.18, 1.0, unfurl);
+  rel.y *= mix(0.30, 1.0, smoothstep(0.0, 0.85, unfurl));
   p = budAnchor + rel;
 
   p += 0.042 * flow(p, uT);
@@ -1046,7 +1046,7 @@ void main() {
   float w = uCamW - q.z;
   gl_Position = vec4(q.x * uF / uAsp, (q.y + uCamY) * uF, (-q.z * 0.15 - uBias) * w, w);
   gl_PointSize = uPs * (0.35 + 0.65 * unfurl) * uCamW / w;
-  float fade = smoothstep(0.0, 0.35, b);
+  float fade = smoothstep(0.0, 0.18, b);
   vC = vec4(aCol * (0.45 + 0.55 * fade), uAlpha * fade * (1.0 - 0.45 * tip));
 }
 `;
@@ -1277,7 +1277,7 @@ function frameLoop(now) {
 
   // Advance bloom transition state machine
   if (bloom.phase === 'closing') {
-    bloom.progress = Math.max(0.0, bloom.progress - dt / 0.42);
+    bloom.progress = Math.max(0.0, bloom.progress - dt / 0.35);
     if (bloom.progress <= 0.0) {
       if (bloom.pendingKey) {
         applyFlowerGeometry(bloom.pendingKey);
@@ -1286,7 +1286,7 @@ function frameLoop(now) {
       bloom.phase = 'opening';
     }
   } else if (bloom.phase === 'opening') {
-    bloom.progress = Math.min(1.0, bloom.progress + dt / 1.15);
+    bloom.progress = Math.min(1.0, bloom.progress + dt / 0.90);
     if (bloom.progress >= 1.0) {
       bloom.phase = 'idle';
     }

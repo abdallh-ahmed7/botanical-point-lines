@@ -3,12 +3,18 @@
 // ============================================================================
 const TAU = Math.PI * 2;
 const cv = document.getElementById('gl');
-const gl = cv.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true });
+const gl = cv.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: false });
 if (!gl) {
   const err = document.getElementById('webglError');
   if (err) err.hidden = false;
   throw new Error('WebGL is not supported in this browser.');
 }
+cv.addEventListener('webglcontextlost', e => {
+  e.preventDefault();
+  const err = document.getElementById('webglError');
+  if (err) { err.textContent = 'WebGL context lost — restoring…'; err.hidden = false; }
+});
+cv.addEventListener('webglcontextrestored', () => location.reload());
 
 let _s = 20261110;
 function seedRng(s = 20261110) { _s = s >>> 0; }
@@ -1246,7 +1252,7 @@ cv.addEventListener('touchmove', e => {
   }
 }, { passive: true });
 
-addEventListener('wheel', e => {
+cv.addEventListener('wheel', e => {
   e.preventDefault();
   zoom.target = clamp(zoom.target * Math.exp(-e.deltaY * 0.0012), 0.55, 2.10);
 }, { passive: false });
@@ -1271,7 +1277,7 @@ addEventListener('keydown', e => {
 });
 
 function frameLoop(now) {
-  const dt = Math.min(0.05, (now - last) / 1000);
+  const dt = paused ? 0 : Math.min(0.05, (now - last) / 1000);
   last = now;
   if (!paused) t += dt;
 
